@@ -48,7 +48,6 @@ export default function ContractCard({ contract }: { contract: Contract }) {
 
         <hr className="border-gray-200" />
 
-        {/* === CLIENTE === */}
         <div className="space-y-3">
           <h3 className="text-lg font-semibold text-gray-700 mb-2">Cliente</h3>
           <div className="flex justify-between">
@@ -73,7 +72,6 @@ export default function ContractCard({ contract }: { contract: Contract }) {
 
         <hr className="border-gray-200" />
 
-        {/* === VEHÍCULO === */}
         <div className="space-y-3">
           <h3 className="text-lg font-semibold text-gray-700 mb-2">Vehículo</h3>
           <div className="flex justify-between">
@@ -92,11 +90,11 @@ export default function ContractCard({ contract }: { contract: Contract }) {
       </section>
 
       {/* Overlay con botones */}
-      <div className="absolute inset-0 flex items-center justify-center gap-4 bg-indigo-50/30 bg-opacity-50 opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity duration-300">
+      <div className="absolute inset-0 flex items-center justify-center gap-4 bg-indigo-100/40 bg-opacity-50 opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity duration-300">
         <button
           onClick={() => {
             setSelectedContract(contract.id);
-            router.push(`/parking/${contract.id}`);
+            router.push(`/contract/${contract.id}`);
           }}
           className="flex items-center gap-2 px-2 py-1 bg-white rounded-lg shadow hover:bg-indigo-100 transition cursor-pointer"
         >
@@ -105,7 +103,7 @@ export default function ContractCard({ contract }: { contract: Contract }) {
         </button>
 
         <button
-          onClick={() => router.push(`/parking/payments/${contract.id}`)}
+          onClick={() => router.push(`/contract/${contract.id}/payments`)}
           className="flex items-center gap-2 px-2 py-1 bg-white rounded-lg shadow hover:bg-indigo-100 transition cursor-pointer"
         >
           <CreditCard className="w-5 h-5 text-indigo-800" />

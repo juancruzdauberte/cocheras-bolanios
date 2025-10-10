@@ -1,15 +1,17 @@
 import { ResultSetHeader, RowDataPacket } from "mysql2";
-import pool from "./connection.db";
+import { pool } from "./connection.db";
 import {
-  CreateCustomer,
   GetBrands,
-  GetCustomer,
-  GetParkingsAvailable,
   GetPaymentsContracts,
   GetContracts,
   GetVehicleType,
   CreateContract,
-  CreateVehicle,
+  Customer,
+  GetParkingsAvailable,
+  UpdateContract,
+  UpdateCreateVehicle,
+  CreatePayment,
+  User,
 } from "./definitions";
 
 export async function fetchCreateBrand(brand: string) {
@@ -57,13 +59,13 @@ export async function fetchGetVehicleType() {
 }
 
 export async function fetchCreateVehicle(
-  vehicle: CreateVehicle
+  vehicle: UpdateCreateVehicle
 ): Promise<number> {
   try {
-    const { domain, vehicle_brand, vehicle_type } = vehicle;
+    const { domain, vehicle_brand, vehicleType } = vehicle;
     const [res] = await pool.execute<ResultSetHeader>(
       "INSERT INTO vehiculo(tipo_id, dominio, marca_id) VALUES(?, ?, ?)",
-      [vehicle_type, domain, vehicle_brand]
+      [vehicleType, domain, vehicle_brand]
     );
     if (res.affectedRows === 0) {
       console.log("Error al insertar la marca");
@@ -98,9 +100,7 @@ export async function fetchGetVehicleByDomain(
     throw error;
   }
 }
-export async function fetchCreateCustomer(
-  customer: CreateCustomer
-): Promise<number> {
+export async function fetchCreateCustomer(customer: Customer): Promise<number> {
   try {
     const { phone, surname, email, name, dni } = customer;
     const [res] = await pool.execute<ResultSetHeader>(
@@ -139,19 +139,9 @@ export async function fetchGetCustomerByDni(
   }
 }
 
-export async function fetchGetCustomers() {
-  try {
-    const [rows] = await pool.execute<GetCustomer[]>("SELECT * FROM cliente");
-    if (rows.length === 0) {
-      console.log("Error al obtener a los clientes");
-    }
-    return rows;
-  } catch (error) {
-    console.log(error);
-  }
-}
-
-export async function fetchCreateContract(contract: CreateContract) {
+export async function fetchCreateContract(
+  contract: CreateContract
+): Promise<number | null> {
   try {
     const { customer_id, parking, initDate, vehicle_id } = contract;
     const [rows] = await pool.execute<RowDataPacket[]>(
@@ -161,9 +151,14 @@ export async function fetchCreateContract(contract: CreateContract) {
     if (rows.length === 0) {
       console.log("Error al obtener al crear el contacto");
     }
-    return rows;
+
+    if (rows.length > 0) {
+      return rows[0].id;
+    }
+    return null;
   } catch (error) {
     console.log(error);
+    throw error;
   }
 }
 
@@ -172,9 +167,7 @@ export async function fetchGetActiveContracts() {
     const [rows] = await pool.execute<GetContracts[]>(
       "SELECT c.id, cl.nombre, cl.apellido, cl.telefono, cl.email, cl.dni, c.fecha_inicio, c.fecha_fin, c.estado, v.dominio, tv.tipo as tipo_vehiculo, mv.marca, ch.numero as numero_cochera  FROM contrato c  INNER JOIN cliente cl ON cl.id = c.cliente_id  INNER JOIN cochera ch ON ch.id = cochera_id INNER JOIN vehiculo v ON v.id = c.vehiculo_id INNER JOIN marca_vehiculo mv ON mv.id = v.marca_id INNER JOIN tipo_vehiculo tv ON tv.id = v.tipo_id WHERE c.estado = 'activo'"
     );
-    if (rows.length === 0) {
-      console.log("Error al obtener los contratos activos");
-    }
+
     return rows;
   } catch (error) {
     console.log(error);
@@ -184,12 +177,10 @@ export async function fetchGetActiveContracts() {
 export async function fetchGetContract(id: number) {
   try {
     const [[rows]] = await pool.execute<GetContracts[]>(
-      "SELECT c.id, cl.nombre, cl.apellido, cl.telefono, cl.email, cl.dni, c.fecha_inicio, c.fecha_fin, c.estado, ch.numero as numero_cochera  FROM contrato c  INNER JOIN cliente cl ON cl.id = c.cliente_id  INNER JOIN cochera ch ON ch.id = cochera_id WHERE c.id = ?",
+      "SELECT c.id, cl.id as cliente_id, ch.id as cochera_id, v.id as vehiculo_id, cl.nombre, cl.apellido, cl.telefono, cl.email, cl.dni, c.fecha_inicio, c.fecha_fin, c.estado, v.dominio, tv.tipo as tipo_vehiculo, mv.marca, mv.id as marca_id, tv.id as tipo_id,  ch.numero as numero_cochera  FROM contrato c  INNER JOIN cliente cl ON cl.id = c.cliente_id  INNER JOIN cochera ch ON ch.id = cochera_id INNER JOIN vehiculo v ON v.id = c.vehiculo_id INNER JOIN marca_vehiculo mv ON mv.id = v.marca_id INNER JOIN tipo_vehiculo tv ON tv.id = v.tipo_id WHERE c.id = ?",
       [id]
     );
-    if (rows.length === 0) {
-      console.log("Error al obtener los contratos activos");
-    }
+
     return rows;
   } catch (error) {
     console.log(error);
@@ -202,9 +193,7 @@ export async function fetchGetContractPayments(contractId: number) {
       "SELECT p.id, p.anio, p.mes, p.monto, p.estado, p.fecha_pago, p.metodo FROM pago p WHERE contrato_id = ?",
       [contractId]
     );
-    if (rows.length === 0) {
-      console.log("Error al obtener los pagos del contrato");
-    }
+
     return rows;
   } catch (error) {
     console.log(error);
@@ -214,13 +203,135 @@ export async function fetchGetContractPayments(contractId: number) {
 export async function fetchGetParkingAvailable() {
   try {
     const [rows] = await pool.execute<GetParkingsAvailable[]>(
-      "SELECT c.id, c.numero FROM cochera c LEFT JOIN contrato ct ON c.id = ct.cochera_id AND ct.fecha_fin IS NULL WHERE ct.id IS NULL;"
+      "SELECT c.id, c.numero FROM cochera c LEFT JOIN contrato ct ON c.id = ct.cochera_id WHERE ct.id IS NULL;"
     );
     if (rows.length === 0) {
       console.log("Error al obtener los pagos del contrato");
     }
+
     return rows;
   } catch (error) {
     console.log(error);
+  }
+}
+
+export async function fetchUpdateCustomer(
+  customer: Customer
+): Promise<number | null> {
+  try {
+    const { customer_id, name, surname, phone, email, dni } = customer;
+    const values = [
+      name ?? null,
+      surname ?? null,
+      phone ?? null,
+      email ?? null,
+      dni ?? null,
+      customer_id ?? null,
+    ];
+
+    const [rows] = await pool.execute<ResultSetHeader>(
+      "UPDATE cliente c SET c.nombre = ?, c.apellido = ?, c.telefono = ?, c.email = ?, c.dni = ?  WHERE c.id = ?",
+      values
+    );
+    if (rows.affectedRows === 0) {
+      console.log("Error al obtener los pagos del contrato");
+      return null;
+    }
+    return customer_id ?? null;
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+}
+
+export async function fetchUpdateContract(
+  contract: UpdateContract
+): Promise<number | null> {
+  try {
+    const { contract_id, endDate, initDate, state } = contract;
+    const values = [
+      initDate ?? null,
+      endDate ?? null,
+      state ?? null,
+      contract_id ?? null,
+    ];
+    const [rows] = await pool.execute<ResultSetHeader>(
+      "UPDATE contrato c SET c.fecha_inicio = ?, c.fecha_fin = ?, c.estado = ?  WHERE c.id = ?",
+      values
+    );
+    if (rows.affectedRows === 0) {
+      console.log("Error al obtener los pagos del contrato");
+      return null;
+    }
+    return contract_id ?? null;
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+}
+
+export async function fetchUpdateVehicle(
+  customer: UpdateCreateVehicle
+): Promise<number | null> {
+  try {
+    const { vehicle_brand, vehicle_id, domain, vehicleType } = customer;
+    const values = [
+      domain ?? null,
+      vehicle_brand ?? null,
+      vehicleType ?? null,
+      vehicle_id ?? null,
+    ];
+    const [rows] = await pool.execute<ResultSetHeader>(
+      "UPDATE vehiculo v SET v.dominio = ?, v.marca_id = ?, v.tipo_id = ?  WHERE v.id = ?",
+      values
+    );
+    if (rows.affectedRows === 0) {
+      console.log("Error al obtener los pagos del contrato");
+    }
+
+    return vehicle_id ?? null;
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+}
+
+export async function fetchCreatePayment(
+  payment: CreatePayment
+): Promise<number | null> {
+  try {
+    const { contrato_id, mes, anio, monto, fecha_pago, metodo } = payment;
+
+    const [rows] = await pool.execute<RowDataPacket[]>(
+      "INSERT INTO pago(contrato_id, mes, anio, monto, fecha_pago, estado, metodo) VALUES (?, ?, ?, ?, ?, 'pagado', ?)",
+      [contrato_id, mes, anio, monto, fecha_pago, metodo]
+    );
+    if (rows.length === 0) {
+      console.log("Error al obtener los pagos del contrato");
+    }
+
+    if (rows.length > 0) {
+      return rows[0].id;
+    }
+    return null;
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+}
+
+export async function getUserByEmail(email: string): Promise<User | null> {
+  try {
+    const [rows] = await pool.execute<RowDataPacket[]>(
+      "SELECT * FROM usuario WHERE email = ?",
+      [email]
+    );
+
+    if (rows.length === 0) return null;
+
+    return rows[0] as User;
+  } catch (error) {
+    console.error("Error al obtener usuario:", error);
+    throw error;
   }
 }

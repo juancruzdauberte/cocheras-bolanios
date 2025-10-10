@@ -1,13 +1,14 @@
 import { RowDataPacket } from "mysql2";
 
-export type CreateCustomer = {
-  id?: number;
+export type Customer = {
+  customer_id?: number;
   name: string;
   surname: string;
   dni: string;
   email: string;
   phone: string;
 };
+
 export type Contract = {
   id: number;
   nombre: string;
@@ -31,14 +32,22 @@ export type CreateContract = {
   initDate: Date;
 };
 
-export type CreateVehicle = {
+export type UpdateContract = {
+  contract_id: number;
+  endDate: Date | null;
+  state: string;
+  initDate: Date;
+};
+
+export type UpdateCreateVehicle = {
+  vehicle_id?: number;
   vehicle_brand: number;
-  vehicle_type: number;
+  vehicleType: number;
   domain: string;
 };
 
 export interface GetContracts extends RowDataPacket {
-  id?: number;
+  id: number;
   nombre: string;
   apellido: string;
   dni: string;
@@ -48,9 +57,34 @@ export interface GetContracts extends RowDataPacket {
   fecha_fin: Date | null;
   estado: "activo" | "finalizado";
   numero_cochera: number;
+  marca: string;
+  dominio: string;
+  tipo_vehiculo: string;
+  cochera_id: number;
+  vehiculo_id: number;
+  cliente_id: number;
+  marca_id: number;
+  tipo_id: number;
 }
+export type User = {
+  id: string;
+  email: string;
+  rol: "usuario" | "administrador";
+};
+
+export type CreatePayment = {
+  id?: number;
+  contrato_id?: number;
+  mes: number;
+  anio: number;
+  metodo: string;
+  fecha_pago: Date;
+  monto: number;
+};
+
 export type Payment = {
   id?: number;
+  contrato_id?: number;
   mes: number;
   anio: number;
   metodo: "efectivo" | "transferencia";

@@ -1,6 +1,6 @@
 import { Payment } from "@/app/lib/definitions";
 
-export default function PaymentCard({ payment }: { payment: Payment }) {
+export default function ContractPaymentCard({ payment }: { payment: Payment }) {
   const estadoClasses = {
     pendiente: "text-yellow-600 bg-yellow-100",
     pagado: "text-green-600 bg-green-100",
