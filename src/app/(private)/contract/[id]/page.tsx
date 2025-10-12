@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import EditContractForm from "./EditContractForm";
+import { EditContractFormSkeleton } from "@/app/components/skeletons";
 
 type Props = {
   params: Promise<{
@@ -8,5 +10,9 @@ type Props = {
 
 export default async function ContractPage({ params }: Props) {
   const { id } = await params;
-  return <EditContractForm id={Number(id)} />;
+  return (
+    <Suspense fallback={<EditContractFormSkeleton />}>
+      <EditContractForm id={Number(id)} />;
+    </Suspense>
+  );
 }

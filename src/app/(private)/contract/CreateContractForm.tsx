@@ -1,10 +1,10 @@
-import Form from "next/form";
 import { createContract } from "../../lib/actions";
 import {
   fetchGetBrands,
   fetchGetParkingAvailable,
   fetchGetVehicleType,
 } from "../../lib/data";
+import { ReusableForm, FormField } from "@/app/components/form";
 
 export default async function CreateContractForm() {
   const parkingsAvailables = await fetchGetParkingAvailable();
@@ -12,138 +12,113 @@ export default async function CreateContractForm() {
   const vehiclesType = await fetchGetVehicleType();
 
   return (
-    <Form
+    <ReusableForm
       action={createContract}
-      className="grid grid-cols-2 gap-5 items-center"
+      title="Crear Nuevo Contrato"
+      submitText="Crear contrato"
+      gridCols={2}
+      centered
     >
-      <div className="flex flex-col">
-        <label className="font-medium">Nombre:</label>
-        <input
-          type="text"
-          name="name"
-          className="border px-2 py-1 rounded-sm w-[250px]"
-          required
-        />
-      </div>
-      <div className="flex flex-col">
-        <label className="font-medium">Apellido:</label>
-        <input
-          type="text"
-          name="surname"
-          className="border px-2 py-1 rounded-sm w-[250px]"
-          required
-        />
-      </div>
-      <div className="flex flex-col">
-        <label className="font-medium">Teléfono:</label>
-        <input
-          type="text"
-          name="phone"
-          className="border px-2 py-1 rounded-sm w-[250px]"
-          pattern="\d{10}"
-          maxLength={10}
-          title="El teléfono debe tener 10 dígitos"
-          placeholder="3329123456"
-          required
-        />
-      </div>
-      <div className="flex flex-col">
-        <label className="font-medium">Email:</label>
-        <input
-          type="email"
-          name="email"
-          className="border px-2 py-1 rounded-sm w-[250px]"
-          required
-          placeholder="fulanito@gmail.com"
-        />
-      </div>
-      <div className="flex flex-col">
-        <label className="font-medium">DNI:</label>
-        <input
-          type="text"
-          name="dni"
-          className="border px-2 py-1 rounded-sm w-[250px]"
-          pattern="\d{8}"
-          maxLength={8}
-          title="El dni debe tener 8 dígitos"
-          placeholder="12345678"
-          required
-        />
-      </div>
-      <div className="flex flex-col">
-        <label className="font-medium">Dominio: </label>
-        <input
-          type="text"
-          name="domain"
-          className="border px-2 py-1 rounded-sm w-[250px]"
-          maxLength={7}
-          pattern="\d{6,7}"
-          title="El dominio debe tener 6 o 7 dígitos"
-          required
-          placeholder="AB123CD o ABC123"
-        />
-      </div>
+      <FormField
+        type="text"
+        name="name"
+        label="Nombre"
+        placeholder="Juan"
+        required
+      />
 
-      <div className="flex flex-col">
-        <label className="font-medium">Fecha inicio: </label>
-        <input
-          type="date"
-          name="initDate"
-          className="border px-2 py-1 rounded-sm w-[250px]"
-          required
-        />
-      </div>
-      <div className="flex flex-col">
-        <label className="font-medium">Tipo de vehiculo:</label>
-        <select
-          name="vehicle_type"
-          className="border px-2 py-1 rounded-sm w-[250px]"
-          required
-        >
-          <option value="">Seleccionar</option>
-          {vehiclesType?.map((vt) => (
-            <option key={vt.id} value={vt.id}>
-              {vt.tipo}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="flex flex-col">
-        <label className="font-medium">Cochera:</label>
-        <select
-          name="parking"
-          className="border px-2 py-1 rounded-sm w-[250px]"
-          required
-        >
-          <option value="">Seleccionar</option>
-          {parkingsAvailables?.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.numero}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="flex flex-col">
-        <label className="font-medium">Marca:</label>
-        <select
-          name="vehicle_brand"
-          className="border px-2 py-1 rounded-sm w-[250px]"
-          required
-        >
-          <option value="">Seleccionar</option>
-          {brands?.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.marca}
-            </option>
-          ))}
-        </select>
-      </div>
-      <button
-        type="submit"
-        className="col-span-2 justify-self-center border bg-indigo-700 text-white font-medium p-1 w-40 hover:bg-indigo-700/90 cursor-pointer rounded-sm"
-      >
-        Crear contrato
-      </button>
-    </Form>
+      <FormField
+        type="text"
+        name="surname"
+        label="Apellido"
+        placeholder="Pérez"
+        required
+      />
+
+      <FormField
+        type="text"
+        name="phone"
+        label="Teléfono"
+        placeholder="3329123456"
+        pattern="\d{10}"
+        maxLength={10}
+        title="El teléfono debe tener 10 dígitos"
+        required
+      />
+
+      <FormField
+        type="email"
+        name="email"
+        label="Email"
+        placeholder="fulanito@gmail.com"
+        required
+      />
+
+      <FormField
+        type="text"
+        name="dni"
+        label="DNI"
+        placeholder="12345678"
+        pattern="\d{8}"
+        maxLength={8}
+        title="El DNI debe tener 8 dígitos"
+        required
+      />
+
+      <FormField
+        type="text"
+        name="domain"
+        label="Dominio"
+        placeholder="AB123CD o ABC123"
+        pattern="[a-z]{2,3}\d{3}[a-z]{0,2}"
+        maxLength={7}
+        title="El dominio debe tener formato válido (ej: AB123CD)"
+        required
+      />
+
+      <FormField type="date" name="initDate" label="Fecha de inicio" required />
+
+      <FormField
+        type="select"
+        name="vehicle_type"
+        label="Tipo de vehículo"
+        placeholder="Seleccionar tipo"
+        options={
+          vehiclesType?.map((vt) => ({
+            value: vt.id,
+            label: vt.tipo,
+          })) || []
+        }
+        required
+      />
+
+      <FormField
+        type="select"
+        name="parking"
+        label="Cochera"
+        placeholder="Seleccionar cochera"
+        options={
+          parkingsAvailables?.map((p) => ({
+            value: p.id,
+            label: `Cochera ${p.numero}`,
+          })) || []
+        }
+        required
+      />
+
+      <FormField
+        type="select"
+        name="vehicle_brand"
+        label="Marca del vehículo"
+        placeholder="Seleccionar marca"
+        options={
+          brands?.map((b) => ({
+            value: b.id,
+            label: b.marca,
+          })) || []
+        }
+        required
+      />
+    </ReusableForm>
   );
 }

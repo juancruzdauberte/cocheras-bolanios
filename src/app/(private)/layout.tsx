@@ -1,7 +1,3 @@
-// app/(private)/layout.tsx (VERSIÓN ACTUALIZADA)
-
-// 1. Importa los nuevos componentes desde su
-
 import { Car, ContactRoundIcon, CreditCard, User } from "lucide-react";
 import { AuthGuard } from "../components/AuthGuard";
 import Sidebar, { SidebarItem } from "../components/SideBar";
@@ -35,7 +31,7 @@ export default function PrivateLayout({ children }: { children: ReactNode }) {
           <LogOutButton />
         </Sidebar>
 
-        <main className="flex-1 p-4 bg-gray-50">{children}</main>
+        <main className="flex-1 bg-gray-50">{children}</main>
       </div>
     </AuthGuard>
   );

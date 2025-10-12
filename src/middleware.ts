@@ -1,47 +1,54 @@
-// middleware.ts
-
+import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
 
-export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+export default withAuth(
+  function middleware(req) {
+    const token = req.nextauth.token;
+    const path = req.nextUrl.pathname;
 
-  // ESTA ES LA LÍNEA MÁS IMPORTANTE PARA EL POPUP
-  // Permite que todas las peticiones a la API de NextAuth pasen sin ser verificadas.
-  // Esto es necesario para que el login, logout, y el popup funcionen.
-  if (pathname.startsWith("/api/auth")) {
+    // Si hay un error en el token y el usuario intenta acceder a rutas protegidas
+    if (token?.error && !path.startsWith("/auth")) {
+      const url = new URL("/auth/error", req.url);
+      url.searchParams.set("error", token.error);
+      return NextResponse.redirect(url);
+    }
+
+    // Si no hay token válido en rutas protegidas
+    if (!token && !path.startsWith("/auth") && !path.startsWith("/api/auth")) {
+      const url = new URL("/auth/signin", req.url);
+      url.searchParams.set("callbackUrl", path);
+      return NextResponse.redirect(url);
+    }
+
     return NextResponse.next();
+  },
+  {
+    callbacks: {
+      authorized: ({ token, req }) => {
+        const path = req.nextUrl.pathname;
+        
+        // Permitir acceso a rutas públicas
+        if (path.startsWith("/auth") || path.startsWith("/api/auth")) {
+          return true;
+        }
+
+        // Para rutas protegidas, verificar token válido sin errores
+        return !!token && !token.error;
+      },
+    },
   }
+);
 
-  // Define las rutas que son públicas y no requieren autenticación.
-  const publicRoutes = ["/auth/signin", "/auth/error", "/auth/popup-callback"];
-
-  // Si la ruta solicitada está en la lista de rutas públicas, permite el acceso.
-  if (publicRoutes.includes(pathname)) {
-    return NextResponse.next();
-  }
-
-  // Para cualquier otra ruta, verifica si el usuario tiene un token.
-  const token = await getToken({
-    req: request,
-    secret: process.env.NEXTAUTH_SECRET,
-  });
-
-  // Si no hay token, redirige al usuario a la página de inicio de sesión.
-  if (!token || token.error) {
-    // Redirige al usuario a una página de error, pasándole el tipo de error.
-    const url = new URL("/auth/error", request.url);
-    url.searchParams.set("error", (token?.error as string) || "InvalidSession");
-    return NextResponse.redirect(url);
-  }
-
-  // Si hay un token, permite que el usuario continúe.
-  return NextResponse.next();
-}
-
-// Configuración para que el middleware se ejecute en casi todas las rutas,
-// excepto en archivos estáticos y de imágenes.
+// Configurar qué rutas debe proteger el middleware
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|public).*)"],
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     * - public folder
+     */
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
 };

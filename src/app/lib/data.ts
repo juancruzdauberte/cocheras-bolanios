@@ -203,7 +203,7 @@ export async function fetchGetContractPayments(contractId: number) {
 export async function fetchGetParkingAvailable() {
   try {
     const [rows] = await pool.execute<GetParkingsAvailable[]>(
-      "SELECT c.id, c.numero FROM cochera c LEFT JOIN contrato ct ON c.id = ct.cochera_id WHERE ct.id IS NULL;"
+      "SELECT c.id, c.numero FROM cochera c LEFT JOIN contrato ct ON c.id = ct.cochera_id AND ct.estado != 'finalizado' WHERE ct.id IS NULL;"
     );
     if (rows.length === 0) {
       console.log("Error al obtener los pagos del contrato");

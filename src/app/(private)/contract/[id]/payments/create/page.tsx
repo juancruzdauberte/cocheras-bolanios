@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import CreateFormPayment from "./CreateFormPayment";
+import { FormSkeleton } from "@/app/components/skeletons";
 type Props = {
   params: Promise<{
     id: string;
@@ -6,5 +8,9 @@ type Props = {
 };
 export default async function CreatePaymentPage({ params }: Props) {
   const { id } = await params;
-  return <CreateFormPayment id={Number(id)} />;
+  return (
+    <Suspense fallback={<FormSkeleton />}>
+      <CreateFormPayment id={Number(id)} />;
+    </Suspense>
+  );
 }

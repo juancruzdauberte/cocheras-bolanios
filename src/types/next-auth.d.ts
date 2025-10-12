@@ -6,14 +6,23 @@ declare module "next-auth" {
     user: {
       id: string | null;
       rol: string | null;
+      email?: string | null;
+      name?: string | null;
+      image?: string | null;
     } & DefaultSession["user"];
+  }
+
+  interface User {
+    id: string;
+    email: string;
+    rol?: string;
   }
 }
 
 declare module "next-auth/jwt" {
   interface JWT extends DefaultJWT {
-    userId: string;
-    rol: string;
-    error?: "UserNotFound" | "DatabaseError";
+    userId?: string;
+    rol?: string;
+    error?: "UserNotFound" | "DatabaseError" | "AccessDenied";
   }
 }
